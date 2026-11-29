@@ -34,7 +34,7 @@ just = ">=1.59.0"
 
 [pypi-dependencies]
 pfund-blocks = ">=0.0.7"
-pfund-kit = ">=0.1.25"
+pfund-kit = ">=0.1.26"
 pyarrow = ">=26.0.1"
 polars = ">=2.1.0"
 duckdb = ">=2.0.1"
@@ -75,7 +75,7 @@ lancedb = ">=0.41.0"
 # An extra exists here only for an OFFICIALLY SUPPORTED data source, and it pins a verified version:
 #   pip install "pfeed[bybit]"  # official, installs `pfeed-bybit`
 #   pip install pfeed-xxx       # 3rd party, not maintained or verified by pfeed
-pfeed-bybit = ">=0.0.2"
+pfeed-bybit = ">=0.0.3"
 # pfeed-hyperliquid = ">=0.0.1"
 # IOs
 # psycopg = { version = ">=3.3.3", extras = ["binary", "pool"] }

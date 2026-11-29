@@ -14,7 +14,6 @@ exclude-newer-span = "PT0S"
 [options.exclude-newer-package]
 pfund-blocks = false
 pfund-kit = false
-uv-build = false
 
 [[package]]
 name = "afterpython"
@@ -2739,9 +2738,9 @@ requires-dist = [
     { name = "lancedb", marker = "extra == 'lancedb'", specifier = ">=0.41.0" },
     { name = "narwhals", marker = "sys_platform != 'emscripten'", specifier = ">=2.29.0" },
     { name = "pandera", specifier = ">=0.36.0" },
-    { name = "pfeed-bybit", marker = "extra == 'bybit'", specifier = ">=0.0.2" },
+    { name = "pfeed-bybit", marker = "extra == 'bybit'", specifier = ">=0.0.3" },
     { name = "pfund-blocks", specifier = ">=0.0.7" },
-    { name = "pfund-kit", specifier = ">=0.1.25" },
+    { name = "pfund-kit", specifier = ">=0.1.26" },
     { name = "polars", marker = "sys_platform != 'emscripten'", specifier = ">=2.1.0" },
     { name = "prefect", marker = "extra == 'prefect'", specifier = ">=3.9.4" },
     { name = "pyarrow", marker = "sys_platform != 'emscripten'", specifier = ">=26.0.1" },
@@ -2755,15 +2754,15 @@ dev = [{ name = "afterpython", extras = ["marimo"], specifier = ">=0.5.3" }]
 
 [[package]]
 name = "pfeed-bybit"
-version = "0.0.2"
+version = "0.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pfeed" },
     { name = "pfund-bybit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/59/db/382e9fa475babdf0e8e6148dfd3ff7338b19fd8260f29a6665ba62e64dd6/pfeed_bybit-0.0.2.tar.gz", hash = "sha256:5c9e2a5f4a7b407af3d61479794817ddc908494faa3ce110aa38ff62145a26fe", size = 6663, upload-time = "2026-11-09T22:59:19.206Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/fb/d0631c2286abb71f2039f6c613da808f291a2541c45c24ce827aaded4a1a/pfeed_bybit-0.0.3.tar.gz", hash = "sha256:1fb0bf96d806d04c3f04b8968215821345646a7b80af4c9481355e091ff41314", size = 6671, upload-time = "2026-11-22T07:11:49.12Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bc/07/8c47982075d7a0401162d76339c300f972165db7fb40e312b40d14192748/pfeed_bybit-0.0.2-py3-none-any.whl", hash = "sha256:7e59ac9d224d8fc3a90e9e09c46076d163303532a6bd69ab5846e8356a6e11e1", size = 8345, upload-time = "2026-11-09T22:59:18.354Z" },
+    { url = "https://files.pythonhosted.org/packages/61/b7/a9e906fd5cb531d248768cac4bb67c850cc681c9c9690df92c0cf8c6a0b1/pfeed_bybit-0.0.3-py3-none-any.whl", hash = "sha256:1fed4e76bff09190feab449a31cbcadff414fcfe3d15ac8dd164d6f98dd81fbb", size = 8348, upload-time = "2026-11-22T07:11:48.496Z" },
 ]
 
 [[package]]
@@ -2796,7 +2795,7 @@ wheels = [
 
 [[package]]
 name = "pfund-kit"
-version = "0.1.25"
+version = "0.1.26"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -2811,9 +2810,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "trogon", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/f0/086ddb273c159123f99bb882d11266531b63e4ed92c96d429bad2aef0086/pfund_kit-0.1.25.tar.gz", hash = "sha256:f0d615fad7dbcd6cfbffc4db66611440e22c9a174362142fc90e249bdf89b775", size = 54795, upload-time = "2026-11-10T04:52:49.78Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/f7/3cd08b4678c68e55e016e37133934d01f0c33c29d1ac3eef3d7f1f475b45/pfund_kit-0.1.26.tar.gz", hash = "sha256:c08f34d10f53725ed34866f2ee11f09e9602a503ad38e97a9338fa8fe25abc1b", size = 55463, upload-time = "2026-11-29T09:30:13.265Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/2d/e819986fd232b1dd32ed514df129d02bf39e68cab7e3dd925ea42770cee1/pfund_kit-0.1.25-py3-none-any.whl", hash = "sha256:8f0543fec59b179d10411ffe2cfe460a5292f249cafb82101d20717df4818cd6", size = 69417, upload-time = "2026-11-10T04:52:48.638Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/5a/a8b895df51b0c5acf62cf4cc2a2f466c116e1e0e0c129bc23a93c6fdce6d/pfund_kit-0.1.26-py3-none-any.whl", hash = "sha256:03f66c16fc4a339da604543f28cd5a06e80f7547dc8c89e3958d0f73cc0c02bf", size = 70366, upload-time = "2026-11-29T09:30:12.129Z" },
 ]
 
 [[package]]

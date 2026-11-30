@@ -12,7 +12,8 @@ import os
 import pathlib
 import sqlite3
 from contextlib import contextmanager
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import url2pathname
 
 from pfeed.io.sql_io import SqlIO, SqlType
 
@@ -36,8 +37,9 @@ class SQLiteIO(SqlIO):
         mode = parse_qs(parts.query).get("mode", ["rwc"])[-1]
         self._read_only = mode == "ro"
         # only the default mode 'rwc' creates the database file, but SQLite never creates its directory
+        # url2pathname: the URI's path as a local path, e.g. '/C:/db/app.db' -> 'C:\db\app.db' on Windows
         self._directory = (
-            os.path.dirname(unquote(parts.path)) if mode == "rwc" else None
+            os.path.dirname(url2pathname(parts.path)) if mode == "rwc" else None
         )
 
     @property
@@ -64,7 +66,7 @@ class SQLiteIO(SqlIO):
             # SQLite only accepts an empty or 'localhost' authority
             if parts.netloc not in ("", "localhost"):
                 raise ValueError(f"database URI must be on this host, got {database!r}")
-            path = unquote(parts.path)
+            path = url2pathname(parts.path)
             query = parts.query
         else:
             path, query = database, ""

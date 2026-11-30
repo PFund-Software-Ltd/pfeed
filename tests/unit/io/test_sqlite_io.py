@@ -5,18 +5,15 @@ What every SqlIO must do is tested in test_sql_io.py, which runs on SQLiteIO too
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
 import datetime
 import os
 import sqlite3
+import sys
 import threading
 import time
 import uuid
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 
@@ -78,19 +75,26 @@ class TestDatabase:
 
     @pytest.mark.parametrize("authority", ["", "//", "//localhost"])
     def test_uri_keeps_its_options(self, path: Path, authority: str):
-        assert SQLiteIO(f"file:{authority}{path}?mode=ro").uri == (
+        # the URI's path, e.g. '/tmp/test.db', or '/C:/Temp/test.db' on Windows
+        uri_path = path.as_uri().removeprefix("file://")
+        assert SQLiteIO(f"file:{authority}{uri_path}?mode=ro").uri == (
             f"{path.as_uri()}?mode=ro"
         )
 
     def test_special_characters_in_the_path(self, tmp_path: Path):
         """'?', '#' and '%' would otherwise be read as the URI's query, fragment and escapes."""
-        path = tmp_path / "a?b#c%20d.db"
-        SQLiteIO(path).create_tables([ITEMS])
-        assert os.listdir(tmp_path) == ["a?b#c%20d.db"]
+        # Windows doesn't allow '?' in file names
+        name = "a#c%20d.db" if sys.platform == "win32" else "a?b#c%20d.db"
+        SQLiteIO(tmp_path / name).create_tables([ITEMS])
+        assert os.listdir(tmp_path) == [name]
 
     def test_windows_drive_letter_is_a_path(self):
         """'C:' parses as a one-letter URI scheme."""
-        assert SQLiteIO("C:/db/test.db").uri.endswith("/C%3A/db/test.db")
+        # an absolute path on Windows, a relative one elsewhere
+        assert (
+            SQLiteIO("C:/db/test.db").uri
+            == Path(os.path.abspath("C:/db/test.db")).as_uri()
+        )
 
     @pytest.mark.parametrize(
         "database",

@@ -66,14 +66,17 @@ class SQLiteIO(SqlIO):
             # SQLite only accepts an empty or 'localhost' authority
             if parts.netloc not in ("", "localhost"):
                 raise ValueError(f"database URI must be on this host, got {database!r}")
-            path = url2pathname(parts.path)
+            path = parts.path
             query = parts.query
         else:
             path, query = database, ""
+        # checked before url2pathname(), which rejects ':memory:' on Windows ("Bad URL")
         if path in ("", ":memory:") or "memory" in parse_qs(query).get("mode", []):
             raise ValueError(
                 f"in-memory and temporary databases aren't supported, got {database!r}"
             )
+        if is_uri:
+            path = url2pathname(path)
         # as_uri() percent-encodes characters with a meaning in URIs (e.g. '?', '#', '%') in the path
         uri = pathlib.Path(os.path.abspath(path)).as_uri()
         return f"{uri}?{query}" if query else uri

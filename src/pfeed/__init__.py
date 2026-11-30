@@ -17,12 +17,14 @@ if TYPE_CHECKING:
     from alphafund._pfeed_source import (  # ty: ignore[import-not-found]
         AlphaFund as AlphaFund,
     )
+    from mtflow._pfeed_source import MTFlow as MTFlow  # ty: ignore[import-not-found]
     from pfeed_bybit import Bybit as Bybit
     from pfund._pfeed_source import PFund as PFund  # ty: ignore[import-not-found]
 
     from pfeed.engine import DataEngine
     from pfeed.io.ducklake_io import DuckLakeIO
     from pfeed.io.parquet_io import ParquetIO
+    from pfeed.io.sqlite_io import SQLiteIO
     from pfeed.market.feed import MarketFeed
     from pfeed.registry import get_feed
 
@@ -50,6 +52,10 @@ def __getattr__(name: str):
         from pfeed.io.ducklake_io import DuckLakeIO
 
         return DuckLakeIO
+    elif name == "SQLiteIO":
+        from pfeed.io.sqlite_io import SQLiteIO
+
+        return SQLiteIO
     elif name == "MarketFeed":
         from pfeed.market.feed import MarketFeed
 
@@ -71,6 +77,9 @@ def __getattr__(name: str):
 
     elif name == "AlphaFund":
         return _get_official_source("AlphaFund", install="alphafund")
+
+    elif name == "MTFlow":
+        return _get_official_source("MTFlow", install="mtflow")
     raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
 
@@ -115,6 +124,7 @@ __all__ = (  # noqa: RUF022
     # IOs
     "DuckLakeIO",
     "ParquetIO",
+    "SQLiteIO",
 )
 
 

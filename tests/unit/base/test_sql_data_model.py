@@ -16,7 +16,7 @@ import pytest
 from pydantic import AwareDatetime, Field, computed_field
 
 from pfeed.base.sql_data_model import SqlDataModel
-from pfeed.io.sql_io import Column, Index, SQLTable, SqlType
+from pfeed.io.sql_io import Column, Index, SqlTable, SqlType
 from pfeed.io.sqlite_io import SQLiteIO
 
 
@@ -75,7 +75,7 @@ def io(tmp_path: Path) -> SQLiteIO:
 
 class TestTable:
     def test_derived_from_fields(self) -> None:
-        assert Fund.table == SQLTable(
+        assert Fund.table == SqlTable(
             "funds",
             (
                 Column("fund_id", SqlType.UUID),

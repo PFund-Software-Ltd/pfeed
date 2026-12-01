@@ -1,4 +1,4 @@
-"""SQLDataHandler tests: its tables created in its transactions, once per handler, through SQLiteIO."""
+"""SqlDataHandler tests: its tables created in its transactions, once per handler, through SQLiteIO."""
 
 from __future__ import annotations
 
@@ -11,26 +11,26 @@ if TYPE_CHECKING:
 
 import pytest
 
-from pfeed.base.sql_data_handler import SQLDataHandler
-from pfeed.io.sql_io import Column, SQLTable, SqlType
+from pfeed.base.sql_data_handler import SqlDataHandler
+from pfeed.io.sql_io import Column, SqlTable, SqlType
 from pfeed.io.sqlite_io import SQLiteIO
 
-PARENTS = SQLTable("parents", (Column("id", SqlType.INTEGER),), primary_key=("id",))
-CHILDREN = SQLTable(
+PARENTS = SqlTable("parents", (Column("id", SqlType.INTEGER),), primary_key=("id",))
+CHILDREN = SqlTable(
     "children",
     (Column("id", SqlType.INTEGER), Column("parent_id", SqlType.INTEGER)),
     primary_key=("id",),
     constraints=('FOREIGN KEY ("parent_id") REFERENCES "parents" ("id")',),
 )
-OTHERS = SQLTable("others", (Column("id", SqlType.INTEGER),), primary_key=("id",))
+OTHERS = SqlTable("others", (Column("id", SqlType.INTEGER),), primary_key=("id",))
 
 
-class FamilyHandler(SQLDataHandler):
-    tables: ClassVar[tuple[SQLTable, ...]] = (PARENTS, CHILDREN)
+class FamilyHandler(SqlDataHandler):
+    tables: ClassVar[tuple[SqlTable, ...]] = (PARENTS, CHILDREN)
 
 
-class OtherHandler(SQLDataHandler):
-    tables: ClassVar[tuple[SQLTable, ...]] = (OTHERS,)
+class OtherHandler(SqlDataHandler):
+    tables: ClassVar[tuple[SqlTable, ...]] = (OTHERS,)
 
 
 class BoomError(Exception):
@@ -44,7 +44,7 @@ def io(tmp_path: Path) -> SQLiteIO:
 
 def _table_names(io: SQLiteIO) -> list[str]:
     frame = io.read(
-        SQLTable(
+        SqlTable(
             "sqlite_schema",
             (Column("type", SqlType.TEXT), Column("name", SqlType.TEXT)),
         ),

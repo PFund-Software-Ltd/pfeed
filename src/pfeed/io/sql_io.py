@@ -92,7 +92,7 @@ class Index:
 
 
 @dataclass(frozen=True)
-class SQLTable:
+class SqlTable:
     """A table declared by the IO's user (e.g. alphafund, mtflow, pfund), the IO knows nothing about its domain.
 
     Attributes:
@@ -306,7 +306,7 @@ class SqlIO(ABC):
             self._run(cursor, sql, params)
             return cursor.fetchall() if cursor.description is not None else []
 
-    def _create_table_sql(self, table: SQLTable) -> list[str]:
+    def _create_table_sql(self, table: SqlTable) -> list[str]:
         definitions = [
             f"{self._quote(column.name)} {self._to_dialect_type(column.type)}{'' if column.nullable else ' NOT NULL'}"
             for column in table.columns
@@ -330,7 +330,7 @@ class SqlIO(ABC):
         return statements
 
     def create_tables(
-        self, tables: Sequence[SQLTable], *, conn: Connection | None = None
+        self, tables: Sequence[SqlTable], *, conn: Connection | None = None
     ) -> None:
         """Creates the tables (and their indexes) that don't exist yet, in the given order (parents before children).
 
@@ -347,7 +347,7 @@ class SqlIO(ABC):
                 for statement in self._create_table_sql(table):
                     cursor.execute(statement)
 
-    def _where_sql(self, table: SQLTable, where: Where) -> tuple[str, list[Any]]:
+    def _where_sql(self, table: SqlTable, where: Where) -> tuple[str, list[Any]]:
         clauses: list[str] = []
         params: list[Any] = []
         for name, value in where.items():
@@ -377,7 +377,7 @@ class SqlIO(ABC):
         return " AND ".join(clauses), params
 
     def _encode_rows(
-        self, table: SQLTable, rows: Rows
+        self, table: SqlTable, rows: Rows
     ) -> tuple[list[str], list[tuple[Any, ...]]]:
         """Returns the rows' columns and their encoded values.
 
@@ -419,14 +419,14 @@ class SqlIO(ABC):
             )
         return names, encoded
 
-    def _insert_sql(self, table: SQLTable, names: list[str]) -> str:
+    def _insert_sql(self, table: SqlTable, names: list[str]) -> str:
         return (
             f"INSERT INTO {self._quote(table.name)} ({', '.join(map(self._quote, names))}) "
             f"VALUES ({', '.join(self.placeholder for _ in names)})"
         )
 
     def insert(
-        self, table: SQLTable, rows: Rows, *, conn: Connection | None = None
+        self, table: SqlTable, rows: Rows, *, conn: Connection | None = None
     ) -> None:
         """Inserts the rows; if any violates a key or constraint, the driver raises and none are inserted.
 
@@ -439,7 +439,7 @@ class SqlIO(ABC):
             cursor.executemany(self._insert_sql(table, names), encoded)
 
     def upsert(
-        self, table: SQLTable, rows: Rows, *, conn: Connection | None = None
+        self, table: SqlTable, rows: Rows, *, conn: Connection | None = None
     ) -> None:
         """Inserts the rows, or updates the existing row with the same primary key.
 
@@ -474,7 +474,7 @@ class SqlIO(ABC):
 
     def update(
         self,
-        table: SQLTable,
+        table: SqlTable,
         values: Mapping[str, Any],
         where: Where,
         *,
@@ -505,7 +505,7 @@ class SqlIO(ABC):
             return cursor.rowcount
 
     def delete(
-        self, table: SQLTable, where: Where, *, conn: Connection | None = None
+        self, table: SqlTable, where: Where, *, conn: Connection | None = None
     ) -> int:
         """Deletes the rows matching `where`, returns how many were deleted (rows deleted by ON DELETE CASCADE not counted).
 
@@ -524,7 +524,7 @@ class SqlIO(ABC):
 
     def read(
         self,
-        table: SQLTable,
+        table: SqlTable,
         where: Where | None = None,
         *,
         columns: Sequence[str] | None = None,

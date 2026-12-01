@@ -5,14 +5,14 @@ from typing import TYPE_CHECKING, ClassVar
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-    from pfeed.io.sql_io import Connection, SqlIO, SQLTable
+    from pfeed.io.sql_io import Connection, SqlIO, SqlTable
 
 from contextlib import contextmanager
 
 
 # NOTE: doesn't subclass BaseDataHandler, which is a dataset handler (DatasetKey, partitions, frames),
 # just as SqlIO doesn't subclass BaseIO; it borrows its concept: domain logic between data models and an IO.
-class SQLDataHandler:
+class SqlDataHandler:
     """Domain logic between SQL data models (rows, see SqlDataModel) and a SqlIO.
 
     Bound to the IO only, not to one data model: like a table, it manages many rows,
@@ -22,7 +22,7 @@ class SQLDataHandler:
     """
 
     # every table the handler reads or writes, parents before children (see SqlIO.create_tables())
-    tables: ClassVar[tuple[SQLTable, ...]]
+    tables: ClassVar[tuple[SqlTable, ...]]
 
     def __init__(self, io: SqlIO):
         self._io = io

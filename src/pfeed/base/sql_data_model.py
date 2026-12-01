@@ -23,7 +23,7 @@ import uuid
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 
-from pfeed.io.sql_io import Column, Index, SQLTable, SqlType
+from pfeed.io.sql_io import Column, Index, SqlTable, SqlType
 
 
 def _unwrap(annotation: Any) -> tuple[Any, bool]:
@@ -123,7 +123,7 @@ class SqlDataModel(BaseModel):
     constraints: ClassVar[tuple[str, ...]] = ()
     indexes: ClassVar[tuple[Index, ...]] = ()
     # derived once, when the class is defined, so an invalid model fails at import
-    table: ClassVar[SQLTable]
+    table: ClassVar[SqlTable]
 
     @classmethod
     def __pydantic_init_subclass__(cls, **kwargs: Any) -> None:
@@ -138,7 +138,7 @@ class SqlDataModel(BaseModel):
             except TypeError as e:
                 raise TypeError(f"{cls.__name__}.{name}: {e}") from e
             columns.append(Column(name, sql_type, nullable=nullable))
-        cls.table = SQLTable(
+        cls.table = SqlTable(
             name=cls.table_name,
             columns=tuple(columns),
             primary_key=cls.primary_key,

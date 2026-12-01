@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-    from pfeed.io.sql_io import SQLTable
+    from pfeed.io.sql_io import SqlTable
 
 import datetime
 import os
@@ -111,7 +111,7 @@ class SQLiteIO(SqlIO):
             # also rolls back a transaction still open, e.g. if COMMIT failed
             conn.close()
 
-    def _create_table_sql(self, table: SQLTable) -> list[str]:
+    def _create_table_sql(self, table: SqlTable) -> list[str]:
         create_table, *create_indexes = super()._create_table_sql(table)
         # STRICT: values must be of the column's type, as in Postgres.
         # Otherwise SQLite stores any value in any column, e.g. text written by execute() into an INTEGER column.

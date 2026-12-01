@@ -25,10 +25,10 @@ from dataclasses import dataclass
 import polars as pl
 import pytest
 
-from pfeed.io.sql_io import Column, Index, SqlIO, SQLTable, SqlType
+from pfeed.io.sql_io import Column, Index, SqlIO, SqlTable, SqlType
 from pfeed.io.sqlite_io import SQLiteIO
 
-FUNDS = SQLTable(
+FUNDS = SqlTable(
     "funds",
     (
         Column("fund_id", SqlType.UUID),
@@ -38,7 +38,7 @@ FUNDS = SQLTable(
     primary_key=("fund_id",),
     constraints=('UNIQUE ("fund_name")',),
 )
-CHATS = SQLTable(
+CHATS = SqlTable(
     "chats",
     (
         Column("chat_id", SqlType.UUID),
@@ -59,7 +59,7 @@ CHATS = SQLTable(
     ),
 )
 # one column of every SqlType
-ALL_TYPES = SQLTable(
+ALL_TYPES = SqlTable(
     "all_types",
     (
         Column("id", SqlType.INTEGER),
@@ -74,7 +74,7 @@ ALL_TYPES = SQLTable(
     ),
     primary_key=("id",),
 )
-NO_KEY = SQLTable("events", (Column("name", SqlType.TEXT),))
+NO_KEY = SqlTable("events", (Column("name", SqlType.TEXT),))
 FUND_ID = uuid.UUID("00000000-0000-4000-8000-000000000001")
 OTHER_FUND_ID = uuid.UUID("00000000-0000-4000-8000-000000000002")
 HKT = datetime.timezone(datetime.timedelta(hours=8))
@@ -141,10 +141,10 @@ class TestDeclarations:
         with pytest.raises(ValueError, match="snake_case"):
             Index(name, ("a",))
         with pytest.raises(ValueError, match="snake_case"):
-            SQLTable(name, (Column("a", SqlType.TEXT),))
+            SqlTable(name, (Column("a", SqlType.TEXT),))
 
     def test_longest_identifier(self):
-        SQLTable("a" * 63, (Column("b" * 63, SqlType.TEXT),))
+        SqlTable("a" * 63, (Column("b" * 63, SqlType.TEXT),))
 
     def test_column_type_must_be_sql_type(self):
         with pytest.raises(TypeError):
@@ -156,11 +156,11 @@ class TestDeclarations:
 
     def test_table_needs_columns(self):
         with pytest.raises(ValueError, match="no columns"):
-            SQLTable("t", ())
+            SqlTable("t", ())
 
     def test_duplicate_columns(self):
         with pytest.raises(ValueError, match="duplicate"):
-            SQLTable("t", (Column("a", SqlType.TEXT), Column("a", SqlType.INTEGER)))
+            SqlTable("t", (Column("a", SqlType.TEXT), Column("a", SqlType.INTEGER)))
 
     @pytest.mark.parametrize(
         "kwargs",
@@ -168,12 +168,12 @@ class TestDeclarations:
     )
     def test_key_and_index_columns_must_exist(self, kwargs: dict[str, Any]):
         with pytest.raises(ValueError, match="no columns"):
-            SQLTable("t", (Column("a", SqlType.TEXT),), **kwargs)
+            SqlTable("t", (Column("a", SqlType.TEXT),), **kwargs)
 
     def test_primary_key_cannot_be_nullable(self):
         """SQLite would allow NULL (even several) in a TEXT primary key, Postgres wouldn't."""
         with pytest.raises(ValueError, match="nullable"):
-            SQLTable(
+            SqlTable(
                 "t", (Column("a", SqlType.TEXT, nullable=True),), primary_key=("a",)
             )
 
@@ -200,17 +200,17 @@ class TestCreateTables:
         [
             [FUNDS, FUNDS],
             [
-                SQLTable(
+                SqlTable(
                     "a", (Column("x", SqlType.TEXT),), indexes=(Index("idx", ("x",)),)
                 ),
-                SQLTable(
+                SqlTable(
                     "b", (Column("x", SqlType.TEXT),), indexes=(Index("idx", ("x",)),)
                 ),
             ],
         ],
     )
     def test_duplicate_names_raise(
-        self, new_io: SqlIO, driver: ModuleType, tables: list[SQLTable]
+        self, new_io: SqlIO, driver: ModuleType, tables: list[SqlTable]
     ):
         """An index name is per database, a second one would silently not be created."""
         with pytest.raises(ValueError, match="duplicate"):
@@ -219,7 +219,7 @@ class TestCreateTables:
             assert not table_exists(new_io, driver, name)
 
     def test_failure_creates_nothing(self, new_io: SqlIO, driver: ModuleType):
-        bad = SQLTable(
+        bad = SqlTable(
             "bad", (Column("x", SqlType.TEXT),), constraints=("NOT VALID SQL",)
         )
         with pytest.raises(driver.Error):
@@ -460,7 +460,7 @@ class TestUpsert:
             io.upsert(NO_KEY, [{"name": "a"}])
 
     def test_key_only_table(self, new_io: SqlIO):
-        tags = SQLTable("tags", (Column("tag", SqlType.TEXT),), primary_key=("tag",))
+        tags = SqlTable("tags", (Column("tag", SqlType.TEXT),), primary_key=("tag",))
         new_io.create_tables([tags])
         new_io.upsert(tags, [{"tag": "a"}])
         new_io.upsert(tags, [{"tag": "a"}, {"tag": "b"}])
@@ -606,7 +606,7 @@ class TestTransaction:
         with pytest.raises(RuntimeError), io.transaction() as conn:
             io.insert(FUNDS, [fund()], conn=conn)
             io.create_tables(
-                [SQLTable("new_table", (Column("a", SqlType.TEXT),))], conn=conn
+                [SqlTable("new_table", (Column("a", SqlType.TEXT),))], conn=conn
             )
             raise RuntimeError
         assert io.read(FUNDS).is_empty()

@@ -17,10 +17,10 @@ from pathlib import Path
 
 import pytest
 
-from pfeed.io.sql_io import Column, Index, SQLTable, SqlType
+from pfeed.io.sql_io import Column, Index, SqlTable, SqlType
 from pfeed.io.sqlite_io import SQLiteIO
 
-ITEMS = SQLTable(
+ITEMS = SqlTable(
     "items",
     (
         Column("id", SqlType.INTEGER),
@@ -30,7 +30,7 @@ ITEMS = SQLTable(
     indexes=(Index("items_by_name", ("name",)),),
 )
 # one column of every SqlType
-ALL_TYPES = SQLTable(
+ALL_TYPES = SqlTable(
     "all_types",
     (
         Column("id", SqlType.INTEGER),
@@ -220,8 +220,8 @@ class TestTransaction:
 
     def test_failed_commit_keeps_nothing(self, io: SQLiteIO):
         """A deferred foreign key is only checked at COMMIT."""
-        parents = SQLTable("parents", (Column("id", SqlType.INTEGER),), ("id",))
-        children = SQLTable(
+        parents = SqlTable("parents", (Column("id", SqlType.INTEGER),), ("id",))
+        children = SqlTable(
             "children",
             (Column("id", SqlType.INTEGER), Column("parent_id", SqlType.INTEGER)),
             primary_key=("id",),

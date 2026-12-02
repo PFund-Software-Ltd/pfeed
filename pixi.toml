@@ -126,7 +126,7 @@ platforms = ["win-64"]
 POLARS_SKIP_CPU_CHECK = "1"
 
 [feature.windows-vm.pypi-dependencies]
-polars = { version = ">=2.1.0", extras = ["rtcompat"] }
+polars = { version = ">=2.2.0", extras = ["rtcompat"] }
 
 [feature.windows-vm.tasks]
 # pixi run -e py313-windows-vm test-vm

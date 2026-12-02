@@ -30,17 +30,17 @@ dependencies = [
     # even Pyodide supports them, still add sys_platform != 'emscripten', meaning that
     # let pfeed WASM use the default versions on Pyodide with NO compatibility guarantee.
     "pyarrow>=26.0.1 ; sys_platform != 'emscripten'",
-    "polars>=2.1.0 ; sys_platform != 'emscripten'",
+    "polars>=2.2.0 ; sys_platform != 'emscripten'",
     "duckdb>=2.0.1 ; sys_platform != 'emscripten'",
     "pandera>=0.36.0",
-    "narwhals>=2.29.0 ; sys_platform != 'emscripten'",
+    "narwhals>=2.30.0 ; sys_platform != 'emscripten'",
     "pyzmq>=27.3.0 ; sys_platform != 'emscripten'",
 ]
 
 [project.optional-dependencies]
-ray = ["ray[default]>=2.60.0; python_version < '3.15'"]
-huggingface = ["huggingface-hub>=2.4.0"]
-prefect = ["prefect>=3.9.4"]
+ray = ["ray[default]>=2.60.1; python_version < '3.15'"]
+huggingface = ["huggingface-hub>=2.5.0"]
+prefect = ["prefect>=3.9.6"]
 # kafka = ["confluent-kafka>=2.8.2"]
 # Data Sources:
 # NOTE: data sources are plugins, each one is a separate package named `pfeed-xxx`.
@@ -56,7 +56,7 @@ bybit = ["pfeed-bybit>=0.0.3"]
 # massive = ["massive>=2.2.0"]  # previously "polygon"
 # ---
 # IOs:
-lancedb = ["lancedb>=0.41.0"]
+lancedb = ["lancedb>=0.42.1"]
 # deltalake = ["deltalake>=1.6.6"]
 # iceberg = ["pyiceberg[sql-sqlite,pyiceberg-core]>=0.12.0"]
 # s3 = ["minio>=7.2.20", "cloudpathlib[s3]>=0.24.0"]
@@ -65,7 +65,7 @@ lancedb = ["lancedb>=0.41.0"]
 
 [dependency-groups]
 dev = [
-    "afterpython[marimo]>=0.5.3",
+    "afterpython[marimo]>=0.5.5",
 ]
 
 [project.scripts]
@@ -80,7 +80,7 @@ repository = "https://github.com/PFund-Software-Ltd/pfeed"
 documentation = "https://pfeed.pfund.ai/doc"
 
 [build-system]
-requires = ["uv_build>=0.13.9,<0.14.0"]
+requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]

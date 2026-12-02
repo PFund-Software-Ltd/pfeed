@@ -4,7 +4,7 @@ channels = ["conda-forge"]
 name = "pfeed"
 platforms = ["osx-arm64", "linux-aarch64", "linux-64", "win-64"]
 # NOTE: should match with setup-pixi in ci.yml
-requires-pixi = ">=0.84.1"
+requires-pixi = ">=0.85.0"
 # FIXME: set it back to "14 days" when the package is stable
 exclude-newer = "0d"
 
@@ -36,10 +36,10 @@ just = ">=1.59.0"
 pfund-blocks = ">=0.0.7"
 pfund-kit = ">=0.1.26"
 pyarrow = ">=26.0.1"
-polars = ">=2.1.0"
+polars = ">=2.2.0"
 duckdb = ">=2.0.1"
 pandera = ">=0.36.0"
-narwhals = ">=2.29.0"
+narwhals = ">=2.30.0"
 pyzmq = ">=27.3.0"
 
 [environments]
@@ -66,10 +66,10 @@ libpq = ">=18.4"  # for postgresql
 
 [feature.optional.pypi-dependencies]
 # TODO: remove the env-markers when ray supports python 3.15
-ray = { version = ">=2.60.0", extras = ["default"], env-markers = "python_full_version < '3.15'" }
-huggingface-hub = ">=2.4.0"
-prefect = ">=3.9.4"
-lancedb = ">=0.41.0"
+ray = { version = ">=2.60.1", extras = ["default"], env-markers = "python_full_version < '3.15'" }
+huggingface-hub = ">=2.5.0"
+prefect = ">=3.9.6"
+lancedb = ">=0.42.1"
 # Data Sources:
 # NOTE: data sources are plugins, each one is a separate package named `pfeed-xxx`.
 # An extra exists here only for an OFFICIALLY SUPPORTED data source, and it pins a verified version:
@@ -82,10 +82,10 @@ pfeed-bybit = ">=0.0.3"
 
 [feature.dev.pypi-dependencies]
 pfeed = { path = ".", editable = true }
-afterpython = { version = ">=0.5.3", extras = ["marimo"] }
+afterpython = { version = ">=0.5.5", extras = ["marimo"] }
 # afterpython = { path = "../../afterpython.org/afterpython", editable = true, extras = ["marimo"] }
 # used for testing only (for now) to maintain a unified interface for ducklake, deltalake, and iceberg
-deltalake = ">=1.6.6"
+deltalake = ">=1.7.0"
 pyiceberg = { version = ">=0.12.0", extras = ["sql-sqlite", "pyiceberg-core"] }
 # dask = { version = ">=2026.6.0", extras = ["complete", "dataframe"] }
 # pyspark = { version = ">=4.1.2", extras = ["connect", "pandas-on-spark", "sql"] }
@@ -95,7 +95,7 @@ pyiceberg = { version = ">=0.12.0", extras = ["sql-sqlite", "pyiceberg-core"] }
 [feature.test.pypi-dependencies]
 pfeed = { path = ".", editable = true }
 # used for testing only (for now) to maintain a unified interface for ducklake, deltalake, and iceberg
-deltalake = ">=1.6.6"
+deltalake = ">=1.7.0"
 pyiceberg = { version = ">=0.12.0", extras = ["sql-sqlite", "pyiceberg-core"] }
 pytest = ">=9.2.0"
 pytest-mock = ">=3.17.0"

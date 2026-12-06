@@ -355,7 +355,8 @@ def test_stream_sets_up_the_stream_api(
     assert stream_api.channels == [request]
     assert stream_api._callback == feed._callback
     assert stream_api.skip_parse_message is False
-    assert list(feed._queues) == [(product.name, repr(Resolution(TICK)))]
+    assert list(feed._queues) == [request]
+    assert list(feed._queues_by_key) == [(product.name, repr(Resolution(TICK)))]
 
 
 def test_stream_with_ray_leaves_parsing_to_the_workers(
@@ -371,6 +372,46 @@ def test_streams_share_one_faucet(feed: _Feed, product: BaseProduct):
     minute_dataflow = _stream(feed, product, MINUTE)
     assert tick_dataflow.faucet is minute_dataflow.faucet
     assert len(feed._queues) == 2
+
+
+@pytest.mark.asyncio
+async def test_streams_reading_the_same_source_data_each_get_every_message(
+    feed: _Feed, product: BaseProduct
+):
+    # 2m isn't streamed by the stream API, so it is resampled from 1m, the same source data as the 1m stream
+    minute_dataflow = _stream(feed, product, MINUTE)
+    two_minute_dataflow = _stream(feed, product, "2m")
+    minute_request, two_minute_request = feed._requests
+    assert two_minute_request.data_resolution == Resolution(MINUTE)
+    assert minute_dataflow is not two_minute_dataflow
+    assert list(feed._queues_by_key) == [(product.name, repr(Resolution(MINUTE)))]
+
+    await feed._callback(_stream_msg(product, MINUTE, 0))
+
+    assert feed._queues[minute_request].qsize() == 1
+    assert feed._queues[two_minute_request].qsize() == 1
+
+
+def test_resample_from_overrides_the_source_resolution(
+    feed: _Feed, product: BaseProduct
+):
+    # 1m is streamed by the stream API, but resample_from builds it from ticks
+    _ = _stream(feed, product, MINUTE, resample_from=TICK)
+    [request] = feed._requests
+    assert request.target_resolution == Resolution(MINUTE)
+    assert request.data_resolution == Resolution(TICK)
+
+
+def test_resample_from_not_streamed_raises(feed: _Feed, product: BaseProduct):
+    with pytest.raises(ValueError, match="is not supported in streaming"):
+        _ = _stream(feed, product, "1h", resample_from="5m")
+
+
+def test_resample_from_for_a_non_bar_resolution_raises(
+    feed: _Feed, product: BaseProduct
+):
+    with pytest.raises(ValueError, match="only for bar resolutions"):
+        _ = _stream(feed, product, TICK, resample_from=MINUTE)
 
 
 def test_streaming_the_same_product_and_resolution_twice_raises(
@@ -512,6 +553,7 @@ def test_stream_runs_until_the_stream_ends(
     assert stream_api.is_disconnected
     # the run's state is reset
     assert feed._queues == {}
+    assert feed._queues_by_key == {}
     assert feed._user_callback is None
     assert feed._requests == []
     assert not feed.is_running()

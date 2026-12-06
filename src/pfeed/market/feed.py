@@ -726,6 +726,7 @@ class MarketFeed[
             Environment.PAPER, Environment.LIVE, "PAPER", "LIVE"
         ] = Environment.LIVE,
         callback: Callable[[Message], Awaitable[None] | None] | None = None,
+        resample_from: Resolution | str | None = None,
         store_incremental_bars: bool = False,
         flush_interval: float = 100,
         **product_specs: Any,
@@ -742,6 +743,7 @@ class MarketFeed[
             Environment.PAPER, Environment.LIVE, "PAPER", "LIVE"
         ] = Environment.LIVE,
         callback: Callable[[Message], Awaitable[None] | None] | None = None,
+        resample_from: Resolution | str | None = None,
         store_incremental_bars: bool = False,
         flush_interval: float = 100,
         **product_specs: Any,
@@ -758,6 +760,7 @@ class MarketFeed[
             Environment.PAPER, Environment.LIVE, "PAPER", "LIVE"
         ] = Environment.LIVE,
         callback: Callable[[Message], Awaitable[None] | None] | None = None,
+        resample_from: Resolution | str | None = None,
         store_incremental_bars: bool = False,
         flush_interval: float = 100,
         **product_specs: Any,
@@ -774,6 +777,7 @@ class MarketFeed[
             Environment.PAPER, Environment.LIVE, "PAPER", "LIVE"
         ] = Environment.LIVE,
         callback: Callable[[Message], Awaitable[None] | None] | None = None,
+        resample_from: Resolution | str | None = None,
         store_incremental_bars: bool = False,
         flush_interval: float = 100,
         **product_specs: Any,
@@ -783,7 +787,7 @@ class MarketFeed[
         Args:
             product: Product basis, e.g. `'BTC_USDT_PERP'`, `'AAPL_USD_STK'`.
             resolution: Target resolution, e.g. `'1t'` (tick), `'1m'`, `'1d'`.
-                If the source doesn't stream it, a finer streamed resolution is used and resampled.
+                If the source doesn't stream it, a finer streamed resolution is used and resampled, see `resample_from`.
             data_origin: Sub-label for data from the same source but different origins.
                 Defaults to the source name.
             io: Where to store the streamed data. If None, data is not stored.
@@ -794,6 +798,9 @@ class MarketFeed[
                 except when using Ray (see `set_num_workers()`), where the workers parse it and `Message['data']` is None.
                 It is awaited before the next message is read, so a slow callback delays every stream of the feed,
                 offload heavy work, e.g. to a task or a thread.
+            resample_from: The streamed resolution to resample a bar `resolution` from, e.g. `'1m'` to build 1h bars from 1m bars.
+                If None (default), the source's resolution is used if it streams it, otherwise the coarsest finer one that fits.
+                The resampled bars are what is stored, the data they are resampled from is not.
             store_incremental_bars: Whether to also store the updates of a bar before it closes,
                 e.g. for a venue that only streams such updates. If False (default), only closed bars are stored.
                 Only meaningful for bar resolutions when `io` is given.
@@ -814,7 +821,27 @@ class MarketFeed[
         start_date = end_date = get_utc_now().date()
 
         data_resolution = resolution
-        if resolution.is_bar():
+        if resample_from is not None:
+            from pfund_blocks.datas.bar_data import BarData
+
+            resample_from = Resolution(resample_from)
+            supported = self.data_source.get_stream_api(env).get_supported_resolutions(
+                product
+            )
+            if not resolution.is_bar():
+                raise ValueError(
+                    f"resample_from is only for bar resolutions, got {resolution!r}"
+                )
+            if resample_from not in supported:
+                raise ValueError(
+                    f"{resample_from=!r} is not supported in streaming by {self.name}: {supported}"
+                )
+            if not BarData(product, resolution).can_resample_from(resample_from):
+                raise ValueError(
+                    f"{resolution!r} can't be resampled from {resample_from!r}"
+                )
+            data_resolution = resample_from
+        elif resolution.is_bar():
             supported = self.data_source.get_stream_api(env).get_supported_resolutions(
                 product
             )
@@ -858,6 +885,10 @@ class MarketFeed[
             callback=callback,
         )
         return self.run() if not self.is_pipeline() else self
+
+    @staticmethod
+    def _create_stream_key_from_request(request: RequestT) -> tuple[ProductName, str]:
+        return (request.product.name, repr(request.target_resolution))
 
     @staticmethod
     def _create_queue_key_from_request(request: RequestT) -> tuple[ProductName, str]:

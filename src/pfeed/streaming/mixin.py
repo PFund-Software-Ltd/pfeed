@@ -43,8 +43,11 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
 
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
-        # NOTE: one queue per dataflow
-        self._queues: dict[Hashable, asyncio.Queue[Any]] = {}
+        # NOTE: one queue per dataflow, keyed by its request
+        self._queues: dict[RequestT, asyncio.Queue[Any]] = {}
+        # NOTE: the queues of the dataflows streaming the same source data, e.g. 1t ticks and 1m bars resampled from them,
+        # _callback() puts every message in all of them, see _create_queue_key_from_request()
+        self._queues_by_key: dict[Hashable, list[asyncio.Queue[Any]]] = {}
         self._user_callback: Callable[[Message], Awaitable[None] | None] | None = None
         # NOTE: only set while iterating the feed with __aiter__()
         self._iter_queue: asyncio.Queue[Message] | None = None
@@ -84,11 +87,19 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
             self._iter_queue = None
 
     @staticmethod
-    def _create_queue_key_from_request(request: RequestT) -> Hashable:
-        """The key of the request's queue, one queue per dataflow.
+    def _create_stream_key_from_request(request: RequestT) -> Hashable:
+        """What the request streams, a request with the same key is already being streamed,
+        e.g. (product name, target resolution) for market data.
+        """
+        raise NotImplementedError
 
-        _callback() puts each message in the queue with the same key built from the message,
-        so the two must match, e.g. (product name, data resolution) for market data.
+    @staticmethod
+    def _create_queue_key_from_request(request: RequestT) -> Hashable:
+        """The key of the source data the request's dataflow reads, e.g. (product name, data resolution) for market data.
+
+        Requests streaming different things can read the same source data, e.g. 1t ticks and 1m bars resampled from them,
+        each dataflow has its own queue, and _callback() puts each message in every queue with the key built from the message,
+        so the two must match.
         """
         raise NotImplementedError
 
@@ -101,10 +112,16 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
         raise NotImplementedError
 
     def _create_queue(self, request: RequestT) -> None:
+        stream_key = self._create_stream_key_from_request(request)
+        if any(
+            self._create_stream_key_from_request(existing_request) == stream_key
+            for existing_request in self._queues
+        ):
+            raise ValueError(f"{stream_key} is already being streamed")
+        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self.QUEUE_MAXSIZE)
+        self._queues[request] = queue
         key = self._create_queue_key_from_request(request)
-        if key in self._queues:
-            raise ValueError(f"{key} is already being streamed")
-        self._queues[key] = asyncio.Queue(maxsize=self.QUEUE_MAXSIZE)
+        self._queues_by_key.setdefault(key, []).append(queue)
 
     async def _callback(self, message: Message):
         if self._user_callback:
@@ -121,9 +138,9 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
                 _ = iter_queue.get_nowait()
             iter_queue.put_nowait(message)
         # NOTE: error messages can have no product/resolution, so they have no queue
-        if (
-            queue := self._queues.get(self._create_queue_key_from_message(message))
-        ) is not None:
+        for queue in self._queues_by_key.get(
+            self._create_queue_key_from_message(message), []
+        ):
             # NOTE: the queue is shut down when its dataflow has failed, drop the message, otherwise every new message raises here
             with contextlib.suppress(asyncio.QueueShutDown):
                 await queue.put(message)
@@ -232,9 +249,7 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
 
         async def _run_dataflows():
             runs = [
-                _run_dataflow(
-                    dataflow, self._queues[self._create_queue_key_from_request(request)]
-                )
+                _run_dataflow(dataflow, self._queues[request])
                 for request, dataflows in self._dataflows.items()
                 for dataflow in dataflows
             ]
@@ -456,6 +471,7 @@ class StreamingMixin[RequestT: BaseStreamRequest, DataModelT: TimeBasedDataModel
             # NOTE: after every handler (incl. the Ray workers' copies) has flushed, so the last rows are optimized too
             optimizer.optimize()
             self._queues.clear()
+            self._queues_by_key.clear()
             self._user_callback = None
             self._cleanup_after_run()
 

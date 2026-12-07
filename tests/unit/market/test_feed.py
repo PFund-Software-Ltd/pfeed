@@ -406,7 +406,7 @@ def test_retrieve_falls_back_to_target_resolution(
     [message] = logger.warning.call_args.args
     shown_dates = ", ".join(str(d) for d in dates[:10]) + shown_dates_suffix
     assert message.endswith(
-        f"falling back to {resolution}, missing {num_missing} dates: {shown_dates}"
+        f"reading {resolution!r} as stored, the result will have {num_missing} dates missing at {resolution!r}: {shown_dates}"
     )
 
 

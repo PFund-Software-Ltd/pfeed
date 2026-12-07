@@ -622,7 +622,7 @@ class MarketFeed[
                 := request.create_data_resolution_handler().find_missing_dates_in_storage()
             ):
                 break
-            # the target resolution is the one fallen back to, report its missing dates
+            # if no search resolution is complete, the target resolution is read as stored, report its missing dates
             if search_resolution == resolution:
                 missing_dates = _missing_dates
         else:
@@ -630,14 +630,23 @@ class MarketFeed[
             shown_dates = ", ".join(str(date) for date in missing_dates[:10]) + (
                 ", ..." if len(missing_dates) > 10 else ""
             )
-            msg = f"{product} data from {start_date} to {end_date} is not fully stored at any of {search_resolutions} in {request.io_for_retrieval!r}"
-            missing_msg = f"missing {len(missing_dates)} dates: {shown_dates}"
+            searched = (
+                f"at {resolution!r}"
+                if len(search_resolutions) == 1
+                else f"at any single one of {search_resolutions}"
+            )
+            msg = f"{product} data from {start_date} to {end_date} is not stored for every date {searched} in {request.io_for_retrieval}"
+            missing_msg = (
+                f"{len(missing_dates)} dates missing at {resolution!r}: {shown_dates}"
+            )
             # raised before the request is appended, so nothing is left queued on the feed
             if raise_on_missing_data:
                 from pfeed.errors import MissingDatesError
 
-                raise MissingDatesError(f"{msg}, {missing_msg}", missing_dates)
-            self.logger.warning(f"{msg}, falling back to {resolution}, {missing_msg}")
+                raise MissingDatesError(f"{msg}; {missing_msg}", missing_dates)
+            self.logger.warning(
+                f"{msg}; reading {resolution!r} as stored, the result will have {missing_msg}"
+            )
             request = partial_request(data_resolution=resolution)
         self._append_request(request)
         data_model = cast("DataModelT", request.to_data_model())

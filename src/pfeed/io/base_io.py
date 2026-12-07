@@ -125,6 +125,9 @@ class BaseIO(ABC):
     def __str__(self) -> str:
         return type(self).__name__
 
+    def __repr__(self) -> str:
+        return type(self).__name__
+
     @property
     def base_path(self) -> str:
         """Root directory where the IO stores its data."""

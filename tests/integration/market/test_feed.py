@@ -3,8 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, cast
 
 if TYPE_CHECKING:
-    from conftest import FakeSource
-
     from pfeed.io.base_io import BaseIO
     from pfeed.market.data_model import MarketDataModel
     from pfeed.market.requests.base_request import MarketFeedBaseRequest
@@ -16,7 +14,7 @@ import polars as pl
 from pfund_blocks.resolution import Resolution
 from polars.testing import assert_frame_equal
 
-from tests.integration.conftest import FakeMarketFeed
+from pfeed.testing.fake_source import FakeMarketFeed, FakeSource
 
 START_DATE = datetime.date(2026, 9, 1)
 END_DATE = datetime.date(2026, 9, 2)

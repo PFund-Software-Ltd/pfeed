@@ -25,6 +25,7 @@ import pytest
 # installed modules aren't assert-rewritten by default, register before importing them for readable failures
 pytest.register_assert_rewrite("pfeed.testing.market_feed")
 
+from pfeed.testing.fake_source import FakeSource  # noqa: E402
 from pfeed.testing.market_feed import MarketFeedCase, MarketFeedE2ETests  # noqa: E402
 
-__all__ = ["MarketFeedCase", "MarketFeedE2ETests"]
+__all__ = ["FakeSource", "MarketFeedCase", "MarketFeedE2ETests"]

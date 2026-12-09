@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from conftest import FakeSource
     from pfund_blocks.typing import Message
 
 import polars as pl
@@ -15,13 +14,15 @@ from pfund_blocks.datas.tick_data import Tick
 from pfund_kit.utils.temporal import get_utc_now
 
 from pfeed.io.ducklake_io import DuckLakeIO
-from tests.integration.conftest import NUM_STREAMED_TICKS
+from tests.integration.conftest import NUM_STREAMED_TICKS, FakeStreamingSource
 
 
-def test_stream_store_and_retrieve_ducklake(fake_source: FakeSource, tmp_path: Path):
+def test_stream_store_and_retrieve_ducklake(
+    fake_streaming_source: FakeStreamingSource, tmp_path: Path
+):
     # NOTE: only DuckLakeIO, ParquetIO can't append, so it can't store streams
     io = DuckLakeIO(base_path=str(tmp_path))
-    feed = fake_source.market_feed
+    feed = fake_streaming_source.market_feed
     messages: list[Message] = []
     streamed = feed.stream(
         "BTC_USDT_PERP", "1t", io=io, callback=messages.append, flush_interval=0.01
@@ -44,7 +45,7 @@ def test_stream_store_and_retrieve_ducklake(fake_source: FakeSource, tmp_path: P
     assert retrieved_df["price"].to_list() == [tick.price for tick in ticks]
     assert retrieved_df["volume"].to_list() == [tick.volume for tick in ticks]
     assert set(retrieved_df["product"]) == {
-        fake_source.create_product("BTC_USDT_PERP").name
+        fake_streaming_source.create_product("BTC_USDT_PERP").name
     }
     # streamed data is stored in its env, not with the downloaded data
     assert backtest.success, backtest.errors

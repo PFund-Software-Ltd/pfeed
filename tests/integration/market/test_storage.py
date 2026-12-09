@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
-    from conftest import FakeSource
     from pytest_mock import MockerFixture
 
     from pfeed.io.base_io import BaseIO
@@ -17,7 +16,7 @@ import datetime
 import polars as pl
 from polars.testing import assert_frame_equal
 
-from tests.integration.conftest import FakeMarketFeed
+from pfeed.testing.fake_source import FakeMarketFeed, FakeSource
 
 DATE_1 = datetime.date(2026, 9, 1)
 DATE_2 = datetime.date(2026, 9, 2)

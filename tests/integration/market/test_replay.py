@@ -19,7 +19,7 @@ from pfund_blocks.resolution import Resolution
 
 from pfeed import registry
 from pfeed.engine import DataEngine
-from tests.integration.conftest import FakeMarketFeed, FakeSource
+from pfeed.testing.fake_source import FakeMarketFeed, FakeSource
 
 START_DATE = datetime.date(2026, 9, 1)
 END_DATE = datetime.date(2026, 9, 2)

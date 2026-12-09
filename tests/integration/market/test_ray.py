@@ -13,7 +13,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from tests.integration.conftest import FakeSource
+from pfeed.testing.fake_source import FakeSource
 
 _ = pytest.importorskip("ray")
 

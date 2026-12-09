@@ -1,40 +1,31 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from pfund_blocks.entities.products.product_base import BaseProduct
-    from pfund_blocks.entities.products.product_basis import ProductBasis
     from pfund_blocks.typing import Message
 
-    from pfeed.base.feed import BaseFeed
     from pfeed.base.requests.stream_request import BaseStreamRequest
     from pfeed.io.base_io import BaseIO
-    from pfeed.market.data_model import MarketDataModel
-    from pfeed.market.requests.base_request import MarketFeedBaseRequest
     from pfeed.market.requests.stream_request import MarketFeedStreamRequest
 
 import asyncio
 import datetime
 
-import polars as pl
 import pytest
 from pfund_blocks.datas.tick_data import Tick
-from pfund_blocks.enums import DataCategory
 from pfund_blocks.enums.side import Side
 from pfund_blocks.resolution import Resolution
 from pfund_kit.utils.temporal import get_utc_now
 
-import pfeed as pe
-from pfeed.enums import DataAccessType, DataProviderType, DataType
 from pfeed.io.ducklake_io import DuckLakeIO
 from pfeed.io.parquet_io import ParquetIO
-from pfeed.source import BaseSource, SourceMetadata
 from pfeed.streaming.stream_api import BaseStreamAPI
+from pfeed.testing.fake_source import TICK_INTERVAL, FakeSource
 
-TICK_INTERVAL = datetime.timedelta(hours=6)
 NUM_STREAMED_TICKS = 3
 
 
@@ -89,75 +80,10 @@ class FakeStreamAPI(BaseStreamAPI):
             _ = await asyncio.wait([self._task])
 
 
-class FakeMarketFeed[PipelineT: bool = Literal[False]](
-    pe.MarketFeed[
-        "FakeSource[PipelineT]", "MarketFeedBaseRequest", "MarketDataModel", PipelineT
-    ]
-):
-    downloaded_data_date_cols: ClassVar[list[str]] = ["ts"]
-    download_dataflow_per_date: ClassVar[bool] = True
+class FakeStreamingSource[PipelineT: bool = Literal[False]](FakeSource[PipelineT]):
+    """FakeSource with the fake stream API, for pfeed's streaming tests."""
 
-    @staticmethod
-    def _normalize_downloaded_data(df: pl.LazyFrame) -> pl.LazyFrame:
-        # the fake vendor already ships pfeed's columns and dtypes
-        return df
-
-    @staticmethod
-    def _download_impl(
-        request: MarketFeedBaseRequest, data_model: MarketDataModel
-    ) -> pl.LazyFrame | None:
-        date: datetime.date = data_model.start_date
-        ticks = pl.datetime_range(
-            date,
-            date + datetime.timedelta(days=1),
-            TICK_INTERVAL,
-            closed="left",
-            eager=True,
-        )
-        day = (
-            date.toordinal()
-        )  # distinct values per day, so rows from different dates can't be confused
-        return pl.LazyFrame(
-            {
-                # epoch ms, so the feed's timestamp unit inference runs
-                "ts": ticks.dt.epoch("ms"),
-                "price": [float(day + i) for i in range(len(ticks))],
-                "volume": [float(i + 1) for i in range(len(ticks))],
-                "side": [1 if i % 2 == 0 else -1 for i in range(len(ticks))],
-            },
-            schema_overrides={"side": pl.Int8},
-        )
-
-    @staticmethod
-    def _parse_streaming_message(msg: Message) -> Message:
-        # the fake stream API sends parsed messages
-        return msg
-
-
-class FakeSource[PipelineT: bool = Literal[False]](BaseSource[PipelineT]):
-    """Deterministic in-memory vendor: one tick every TICK_INTERVAL per date."""
-
-    Feeds: ClassVar[dict[DataCategory, type[BaseFeed]]] = {
-        DataCategory.MARKET_DATA: FakeMarketFeed
-    }
-    metadata: ClassVar[SourceMetadata] = SourceMetadata(
-        name="FAKE",
-        url="https://example.com",
-        data_categories={DataCategory.MARKET_DATA: {DataType.TICK: ["PERPETUAL"]}},
-        provider_type=DataProviderType.VENUE,
-        access_type=DataAccessType.FREE,
-    )
-    market_feed: FakeMarketFeed[PipelineT]
     _stream_api: FakeStreamAPI | None = None
-
-    @classmethod
-    def create_product(
-        cls, basis: str | ProductBasis, symbol: str = "", name: str = "", **specs: Any
-    ) -> BaseProduct:
-        # symbol must be set, the fake source has no adapter to derive it
-        return super().create_product(
-            basis, symbol=symbol or str(basis), name=name, **specs
-        )
 
     def get_stream_api(self, env: Any) -> FakeStreamAPI:
         # one stream API per source, the feed adds its channels and connects to the same one
@@ -169,6 +95,11 @@ class FakeSource[PipelineT: bool = Literal[False]](BaseSource[PipelineT]):
 @pytest.fixture
 def fake_source() -> FakeSource:
     return FakeSource()
+
+
+@pytest.fixture
+def fake_streaming_source() -> FakeStreamingSource:
+    return FakeStreamingSource()
 
 
 @pytest.fixture

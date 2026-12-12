@@ -3,8 +3,8 @@ revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy'",
+    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy'",
     "python_full_version == '3.14.*' and platform_python_implementation == 'PyPy'",
     "python_full_version < '3.14'",
 ]
@@ -2678,7 +2678,7 @@ requires-dist = [
     { name = "pfund-blocks", specifier = ">=0.0.7" },
     { name = "pfund-kit", specifier = ">=0.1.26" },
     { name = "polars", marker = "sys_platform != 'emscripten'", specifier = ">=2.2.0" },
-    { name = "prefect", marker = "extra == 'prefect'", specifier = ">=3.9.7" },
+    { name = "prefect", marker = "extra == 'prefect'", specifier = ">=3.9.8" },
     { name = "pyarrow", marker = "sys_platform != 'emscripten'", specifier = ">=26.0.1" },
     { name = "pyzmq", marker = "sys_platform != 'emscripten'", specifier = ">=27.3.0" },
     { name = "ray", extras = ["default"], marker = "python_full_version < '3.15' and extra == 'ray'", specifier = ">=2.61.0" },

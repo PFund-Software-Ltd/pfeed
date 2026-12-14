@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from pfeed.market.requests.base_request import MarketFeedBaseRequest
 
 import datetime
+import zlib
 
 import polars as pl
 from pfund_blocks.enums import DataCategory
@@ -32,7 +33,16 @@ import pfeed as pe
 from pfeed.enums import DataAccessType, DataProviderType, DataType
 from pfeed.source import BaseSource, SourceMetadata
 
-TICK_INTERVAL = datetime.timedelta(hours=6)
+# finer than 1m, so every bar from 1m up has more than one tick (open != close)
+TICK_INTERVAL = datetime.timedelta(seconds=30)
+
+
+def _product_scale(product_name: str) -> float:
+    """A deterministic price multiplier in [1, 2) per product, so products don't share prices.
+
+    Kept small, so prices stay in the same order of magnitude for every product.
+    """
+    return 1 + (zlib.crc32(product_name.encode()) % 100) / 100
 
 
 class FakeMarketFeed[PipelineT: bool = Literal[False]](
@@ -60,16 +70,18 @@ class FakeMarketFeed[PipelineT: bool = Literal[False]](
             closed="left",
             eager=True,
         )
-        day = (
-            date.toordinal()
-        )  # distinct values per day, so rows from different dates can't be confused
+        num_ticks = len(ticks)
+        # prices of a day stay within [day, day + 1) times the product's scale,
+        # so rows from different dates or products can't be confused
+        day = date.toordinal()
+        scale = _product_scale(data_model.product.name)
         return pl.LazyFrame(
             {
                 # epoch ms, so the feed's timestamp unit inference runs
                 "ts": ticks.dt.epoch("ms"),
-                "price": [float(day + i) for i in range(len(ticks))],
-                "volume": [float(i + 1) for i in range(len(ticks))],
-                "side": [1 if i % 2 == 0 else -1 for i in range(len(ticks))],
+                "price": [scale * (day + i / num_ticks) for i in range(num_ticks)],
+                "volume": [float(i + 1) for i in range(num_ticks)],
+                "side": [1 if i % 2 == 0 else -1 for i in range(num_ticks)],
             },
             schema_overrides={"side": pl.Int8},
         )

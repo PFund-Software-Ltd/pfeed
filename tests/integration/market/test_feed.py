@@ -155,8 +155,11 @@ def test_pipeline_transform_and_load_target_the_previous_download_only(
     btc_df = result_df.filter(pl.col("product") == btc)
     eth_df = result_df.filter(pl.col("product") == eth)
     assert_frame_equal(btc_df, untransformed.with_columns(pl.col("price") * 2))
-    # ETH's prices are the vendor's, the fake vendor's prices don't depend on the product
-    assert eth_df["price"].to_list() == untransformed["price"].to_list()
+    # The fake vendor scales prices independently for each product.
+    eth_vendor = fake_source.market_feed.download(
+        "ETH_USDT_PERP", "1t", start_date=START_DATE, end_date=END_DATE
+    )
+    assert_frame_equal(eth_df, cast("pl.LazyFrame", eth_vendor.data).collect())
 
     def retrieve(basis: str, data_layer: str) -> pl.DataFrame | None:
         retrieved = fake_source.market_feed.retrieve(
@@ -204,14 +207,17 @@ def test_download_and_retrieve_raw(fake_source: FakeSource, io: BaseIO):
     retrieved_df = cast("pl.LazyFrame", retrieved.data).collect()
     assert_frame_equal(retrieved_df, cast("pl.LazyFrame", downloaded.data).collect())
     # raw data is the vendor's data as is, plus pfeed's internal date column
-    # the fake vendor only reads the data model's start date
+    product = fake_source.create_product("BTC_USDT_PERP")
     vendor_df = pl.concat(
         [
             cast(
                 "pl.LazyFrame",
                 FakeMarketFeed._download_impl(
                     cast("MarketFeedBaseRequest", None),
-                    cast("MarketDataModel", SimpleNamespace(start_date=date)),
+                    cast(
+                        "MarketDataModel",
+                        SimpleNamespace(start_date=date, product=product),
+                    ),
                 ),
             )
             for date in [START_DATE, END_DATE]

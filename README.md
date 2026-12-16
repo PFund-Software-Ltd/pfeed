@@ -137,12 +137,17 @@ feed.replay(
 [OKX]: https://okx.com
 
 ## Supported Data Sources
+
+See [historical archive plugins](HISTORICAL_ARCHIVES.md) for local installation,
+market coverage, raw L2 events and batch examples. The Binance and OKX plugins
+are local contributions pending publication.
+
 | Data Source          | Data Categories | Download Historical Data | Stream Live Data |
 | -------------------- | --------------- | ------------------------ | ---------------- |
 | [Hyperliquid]        | Market Data     | 🔴                       | 🔴               |
 | [Bybit]              | Market Data     | 🟢                       | 🟢               |
-| [OKX]                | Market Data     | 🔴                       | 🔴               |
-| [Binance]            | Market Data     | 🔴                       | 🔴               |
+| [OKX]                | Market Data     | Local plugin             | 🔴               |
+| [Binance]            | Market Data     | Local plugin             | 🔴               |
 
 
 [Lance]: https://lance.org/

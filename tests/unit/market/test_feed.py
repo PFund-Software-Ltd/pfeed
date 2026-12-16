@@ -1250,3 +1250,16 @@ def test_resample_streaming_message_unchanged_bar_is_none(product: BaseProduct):
         is_closed=False,
     )
     assert _resample(product, _resampling(product, "1m", "2m"), [unclosed]) is None
+
+
+def test_native_book_download(feed: MarketFeed, source: MockType, product: BaseProduct):
+    source.data_categories[DataCategory.MARKET_DATA] = {DataType.QUOTE_L2: []}
+    basis = str(product.basis)
+    for target in ("1q_L1", "1m", "1t"):
+        with pytest.raises(ValueError, match="not supported"):
+            feed.download(basis, target, data_layer="raw")
+    with pytest.raises(ValueError, match="raw"):
+        feed.download(basis, "1q_L2")
+    feed.download(basis, "1q_L2", data_layer="raw")
+    [request] = feed._requests
+    assert request.data_resolution == request.target_resolution == Resolution("1q_L2")

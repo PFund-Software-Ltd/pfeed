@@ -369,10 +369,15 @@ class MarketFeed[
         )
         if not (
             candidates := [
-                r for r in self.get_supported_resolutions() if r >= resolution
+                r
+                for r in self.get_supported_resolutions()
+                if r == resolution
+                or (not r.is_quote() and not resolution.is_quote() and r > resolution)
             ]
         ):
             raise ValueError(f"{resolution} is not supported by {self.name}")
+        if resolution.is_quote() and DataLayer.parse(data_layer) != DataLayer.RAW:
+            raise ValueError("Native book events require data_layer='raw'")
         # find the first resolution that is >= (finer/higher) the target resolution
         data_resolution = min(candidates)
         request = cast(

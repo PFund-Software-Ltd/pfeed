@@ -75,7 +75,7 @@ lancedb = ">=0.42.1"
 # An extra exists here only for an OFFICIALLY SUPPORTED data source, and it pins a verified version:
 #   pip install "pfeed[bybit]"  # official, installs `pfeed-bybit`
 #   pip install pfeed-xxx       # 3rd party, not maintained or verified by pfeed
-pfeed-bybit = ">=0.0.3"
+pfeed-bybit = ">=0.0.4"
 # pfeed-hyperliquid = ">=0.0.1"
 # IOs
 # psycopg = { version = ">=3.3.3", extras = ["binary", "pool"] }

@@ -144,19 +144,26 @@ def test_pipeline_transform_and_load_target_the_previous_download_only(
         fake_pipeline_source.create_product(basis).name
         for basis in ["BTC_USDT_PERP", "ETH_USDT_PERP"]
     )
+
     # the vendor's data, without any user transformation, for comparison
-    untransformed = cast(
-        "pl.LazyFrame",
-        fake_source.market_feed.download(
-            "BTC_USDT_PERP", "1t", start_date=START_DATE, end_date=END_DATE
-        ).data,
-    ).collect()
+    def untransformed(basis: str) -> pl.DataFrame:
+        return cast(
+            "pl.LazyFrame",
+            fake_source.market_feed.download(
+                basis, "1t", start_date=START_DATE, end_date=END_DATE
+            ).data,
+        ).collect()
+
     result_df = cast("pl.LazyFrame", result.data).collect()
     btc_df = result_df.filter(pl.col("product") == btc)
     eth_df = result_df.filter(pl.col("product") == eth)
-    assert_frame_equal(btc_df, untransformed.with_columns(pl.col("price") * 2))
-    # ETH's prices are the vendor's, the fake vendor's prices don't depend on the product
-    assert eth_df["price"].to_list() == untransformed["price"].to_list()
+    assert_frame_equal(
+        btc_df, untransformed("BTC_USDT_PERP").with_columns(pl.col("price") * 2)
+    )
+    # ETH's prices are the vendor's
+    assert (
+        eth_df["price"].to_list() == untransformed("ETH_USDT_PERP")["price"].to_list()
+    )
 
     def retrieve(basis: str, data_layer: str) -> pl.DataFrame | None:
         retrieved = fake_source.market_feed.retrieve(
@@ -204,14 +211,18 @@ def test_download_and_retrieve_raw(fake_source: FakeSource, io: BaseIO):
     retrieved_df = cast("pl.LazyFrame", retrieved.data).collect()
     assert_frame_equal(retrieved_df, cast("pl.LazyFrame", downloaded.data).collect())
     # raw data is the vendor's data as is, plus pfeed's internal date column
-    # the fake vendor only reads the data model's start date
+    # the fake vendor only reads the data model's start date and product name
+    product = SimpleNamespace(name=fake_source.create_product("BTC_USDT_PERP").name)
     vendor_df = pl.concat(
         [
             cast(
                 "pl.LazyFrame",
                 FakeMarketFeed._download_impl(
                     cast("MarketFeedBaseRequest", None),
-                    cast("MarketDataModel", SimpleNamespace(start_date=date)),
+                    cast(
+                        "MarketDataModel",
+                        SimpleNamespace(start_date=date, product=product),
+                    ),
                 ),
             )
             for date in [START_DATE, END_DATE]

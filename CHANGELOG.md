@@ -1,3 +1,45 @@
+## [0.0.26](https://github.com/PFund-Software-Ltd/pfeed/compare/v0.0.25...v0.0.26) - 2026-12-17
+
+### 🚀 Features
+
+- *(io)* Expose base_path on BaseIO
+- *(io)* Share one _pfeed_metadata.json per folder in BlobIO
+- *(io)* Add SqlIO and SQLiteIO for relational tables
+- *(base)* Add SQLDataHandler for SQL data models
+- *(streaming)* Stream several resolutions from one source, add resample_from
+
+### 🐛 Bug Fixes
+
+- *(io)* Accept os.PathLike for base_path
+- *(io)* Convert SQLite URI paths to local paths on Windows
+- *(io)* Reject in-memory SQLite URIs before converting their path
+- *(market)* Clarify the missing-dates warning in retrieve
+- *(website)* Make the landing page and nav usable on phones
+
+### 📚 Documentation
+
+- Link X badge to the follow prompt
+
+### 🚜 Refactor
+
+- *(io)* Rename SQLTable to SqlTable and SQLDataHandler to SqlDataHandler
+- *(testing)* Move the fake source to pfeed.testing for other repos
+
+### 🧪 Testing
+
+- *(fake_source)* 30s ticks and per-product price scale
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump setup-pixi pixi-version to v0.85.0 to match requires-pixi
+- Bump setup-uv
+
+### 💼 Other
+
+- *(deps)* Bump dependency versions
+- *(deps)* Bump versions
+- Bump polars in windows-vm
+
 ## [0.0.25](https://github.com/PFund-Software-Ltd/pfeed/compare/v0.0.24...v0.0.25) - 2026-11-22
 
 ### 🚀 Features

@@ -1,3 +1,9 @@
+## [0.0.27](https://github.com/PFund-Software-Ltd/pfeed/compare/v0.0.26...v0.0.27) - 2026-12-17
+
+### 🧪 Testing
+
+- *(fake_source)* Spiky price pattern so strategies on fake data trade
+
 ## [0.0.26](https://github.com/PFund-Software-Ltd/pfeed/compare/v0.0.25...v0.0.26) - 2026-12-17
 
 ### 🚀 Features

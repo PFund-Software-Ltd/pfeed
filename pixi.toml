@@ -33,8 +33,8 @@ just = ">=1.59.0"
 # prerelease-mode = "allow"
 
 [pypi-dependencies]
-pfund-blocks = ">=0.0.7"
-pfund-kit = ">=0.1.26"
+pfund-blocks = ">=0.0.8"
+pfund-kit = ">=0.1.27"
 pyarrow = ">=26.0.1"
 polars = ">=2.2.0"
 duckdb = ">=2.0.1"
@@ -67,7 +67,7 @@ libpq = ">=18.4"  # for postgresql
 [feature.optional.pypi-dependencies]
 # TODO: remove the env-markers when ray supports python 3.15
 ray = { version = ">=2.61.0", extras = ["default"], env-markers = "python_full_version < '3.15'" }
-huggingface-hub = ">=2.7.0"
+huggingface-hub = ">=2.8.0"
 prefect = ">=3.9.8"
 lancedb = ">=0.42.1"
 # Data Sources:

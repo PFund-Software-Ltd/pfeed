@@ -24,8 +24,8 @@ classifiers = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "pfund-blocks>=0.0.7",
-    "pfund-kit>=0.1.26",
+    "pfund-blocks>=0.0.8",
+    "pfund-kit>=0.1.27",
     # NOTE: for some important packages (e.g. polars, pydantic) that can benefit pfeed from using the latest version
     # even Pyodide supports them, still add sys_platform != 'emscripten', meaning that
     # let pfeed WASM use the default versions on Pyodide with NO compatibility guarantee.
@@ -39,7 +39,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ray = ["ray[default]>=2.61.0; python_version < '3.15'"]
-huggingface = ["huggingface-hub>=2.7.0"]
+huggingface = ["huggingface-hub>=2.8.0"]
 prefect = ["prefect>=3.9.8"]
 # kafka = ["confluent-kafka>=2.8.2"]
 # Data Sources:
@@ -80,7 +80,7 @@ repository = "https://github.com/PFund-Software-Ltd/pfeed"
 documentation = "https://pfeed.pfund.ai/doc"
 
 [build-system]
-requires = ["uv_build>=0.13.14,<0.14.0"]
+requires = ["uv_build>=0.13.17,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]

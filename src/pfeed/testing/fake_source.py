@@ -45,6 +45,19 @@ def _product_scale(product_name: str) -> float:
     return 1 + (zlib.crc32(product_name.encode()) % 100) / 100
 
 
+# a day's price offsets per 1m bar, repeated: a slow climb ending in a spike up, then a slow fall
+# ending in a spike down, so moving averages cross often (strategies trade) but z-scores never
+# stay extreme on consecutive bars
+_BAR_OFFSETS = (0.50, 0.55, 0.60, 0.65, 0.95, 0.50, 0.45, 0.40, 0.35, 0.05)
+_TICKS_PER_BAR = datetime.timedelta(minutes=1) // TICK_INTERVAL
+
+
+def _price_offset(tick_num: int) -> float:
+    """The tick's price offset within [0, 1), each later tick of a 1m bar a bit higher, so open != close."""
+    bar_num, tick_in_bar = divmod(tick_num, _TICKS_PER_BAR)
+    return _BAR_OFFSETS[bar_num % len(_BAR_OFFSETS)] + tick_in_bar * 0.01
+
+
 class FakeMarketFeed[PipelineT: bool = Literal[False]](
     pe.MarketFeed[
         "FakeSource[PipelineT]", "MarketFeedBaseRequest", "MarketDataModel", PipelineT
@@ -79,7 +92,7 @@ class FakeMarketFeed[PipelineT: bool = Literal[False]](
             {
                 # epoch ms, so the feed's timestamp unit inference runs
                 "ts": ticks.dt.epoch("ms"),
-                "price": [scale * (day + i / num_ticks) for i in range(num_ticks)],
+                "price": [scale * (day + _price_offset(i)) for i in range(num_ticks)],
                 "volume": [float(i + 1) for i in range(num_ticks)],
                 "side": [1 if i % 2 == 0 else -1 for i in range(num_ticks)],
             },

@@ -16,10 +16,18 @@ permissions:
 
 jobs:
   test-latest-deps:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    # backstop for hangs; default is 360. Longer than in ci.yml, nothing is cached here
+    timeout-minutes: 30
     strategy:
       matrix:
+        os: ['ubuntu-latest', 'windows-latest']
         python-version: ['3.13', '3.14', '3.15']
+        exclude:
+          # no Python 3.15 Windows wheels yet for pyiceberg, pyyaml, zstandard, same as in ci.yml.
+          # Re-enable when wheels exist
+          - os: windows-latest
+            python-version: '3.15'
       fail-fast: false
 
     steps:
@@ -58,6 +66,13 @@ jobs:
           pixi-version: v0.86.0
           # only install pixi itself, not the locked environments
           run-install: false
+
+      - name: Enable long paths (Windows)
+        # pfeed's data folders go over Windows' default 260-character path limit;
+        # users have to enable this too, see the README and the installation docs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
 
       - name: Run tests with pixi
         # `pixi update` ignores the versions in pixi.lock and prints what changed

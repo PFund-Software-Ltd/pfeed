@@ -25,7 +25,7 @@ classifiers = [
 requires-python = ">=3.13"
 dependencies = [
     "pfund-blocks>=0.0.8",
-    "pfund-kit>=0.1.27",
+    "pfund-kit>=0.1.28",
     # NOTE: for some important packages (e.g. polars, pydantic) that can benefit pfeed from using the latest version
     # even Pyodide supports them, still add sys_platform != 'emscripten', meaning that
     # let pfeed WASM use the default versions on Pyodide with NO compatibility guarantee.
@@ -66,7 +66,7 @@ lancedb = ["lancedb>=0.42.1"]
 
 [dependency-groups]
 dev = [
-    "afterpython[marimo]>=0.5.6",
+    "afterpython[marimo]>=0.6.0",
 ]
 
 [project.scripts]
@@ -81,7 +81,7 @@ repository = "https://github.com/PFund-Software-Ltd/pfeed"
 documentation = "https://pfeed.pfund.ai/doc"
 
 [build-system]
-requires = ["uv_build>=0.13.17,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv]

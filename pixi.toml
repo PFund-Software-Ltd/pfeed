@@ -34,7 +34,7 @@ just = ">=1.59.0"
 
 [pypi-dependencies]
 pfund-blocks = ">=0.0.8"
-pfund-kit = ">=0.1.27"
+pfund-kit = ">=0.1.28"
 pyarrow = ">=26.0.1"
 polars = ">=2.2.0"
 duckdb = ">=2.0.1"
@@ -82,7 +82,7 @@ pfeed-bybit = ">=0.0.4"
 
 [feature.dev.pypi-dependencies]
 pfeed = { path = ".", editable = true }
-afterpython = { version = ">=0.5.6", extras = ["marimo"] }
+afterpython = { version = ">=0.6.0", extras = ["marimo"] }
 # afterpython = { path = "../../afterpython.org/afterpython", editable = true, extras = ["marimo"] }
 # used for testing only (for now) to maintain a unified interface for ducklake, deltalake, and iceberg
 deltalake = ">=1.7.0"
